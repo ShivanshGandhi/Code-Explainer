@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Codebase Explainer</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <span class="logo-icon">📦</span>
+                <h1>Codebase Explainer</h1>
+            </div>
+            <div class="header-actions">
+                <input type="text" id="searchInput" placeholder="Search code entities..." class="search-input">
+                <button id="searchBtn" class="btn btn-secondary">Search</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2>Repositories</h2>
+                    <button id="addRepoBtn" class="btn btn-primary btn-sm">+ Add</button>
+                </div>
+                <div id="repoList" class="repo-list">
+                    <div class="loading">Loading...</div>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <section class="content">
+                <!-- Welcome / Empty State -->
+                <div id="welcomeView" class="welcome-view">
+                    <div class="welcome-icon">🔍</div>
+                    <h2>Analyze Your Codebase</h2>
+                    <p>Add a public GitHub repository to get started</p>
+                    <button id="welcomeAddBtn" class="btn btn-primary btn-lg">Add Repository</button>
+                </div>
+
+                <!-- Repository Details -->
+                <div id="repoView" class="repo-view hidden">
+                    <div class="repo-header">
+                        <div class="repo-info">
+                            <h2 id="repoName">Repository Name</h2>
+                            <p id="repoDescription" class="repo-description"></p>
+                            <div class="repo-stats">
+                                <span class="stat"><strong id="repoLanguage">-</strong> Primary</span>
+                                <span class="stat"><strong id="repoFiles">0</strong> Files</span>
+                                <span class="stat"><strong id="repoLines">0</strong> Lines</span>
+                            </div>
+                        </div>
+                        <button id="deleteRepoBtn" class="btn btn-danger">Delete</button>
+                    </div>
+
+                    <!-- Language Stats -->
+                    <div class="section">
+                        <h3>Language Breakdown</h3>
+                        <div id="langStats" class="lang-stats"></div>
+                    </div>
+
+                    <!-- Dependencies -->
+                    <div class="section">
+                        <h3>Dependencies</h3>
+                        <div id="dependencies" class="dependencies"></div>
+                    </div>
+
+                    <!-- Files -->
+                    <div class="section">
+                        <h3>Files</h3>
+                        <div id="fileList" class="file-list"></div>
+                    </div>
+                </div>
+
+                <!-- File Details Modal -->
+                <div id="fileModal" class="modal hidden">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3 id="fileName">File Name</h3>
+                            <button id="closeModal" class="btn-close">&times;</button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="file-meta">
+                                <span id="fileLang" class="badge"></span>
+                                <span id="fileLines">0 lines</span>
+                            </div>
+                            <div class="entities-section">
+                                <h4>Code Entities</h4>
+                                <div id="entityList" class="entity-list"></div>
+                            </div>
+                            <div class="code-section">
+                                <h4>Content Preview</h4>
+                                <pre id="fileContent" class="code-preview"></pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div id="searchView" class="search-view hidden">
+                    <h2>Search Results</h2>
+                    <div id="searchResults" class="search-results"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Add Repo Modal -->
+        <div id="addModal" class="modal hidden">
+            <div class="modal-content modal-sm">
+                <div class="modal-header">
+                    <h3>Add Repository</h3>
+                    <button id="closeAddModal" class="btn-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="repoUrl">GitHub Repository URL</label>
+                        <input type="text" id="repoUrl" placeholder="https://github.com/user/repo" class="input">
+                    </div>
+                    <div id="addError" class="error hidden"></div>
+                    <button id="submitRepo" class="btn btn-primary btn-block">
+                        <span id="submitText">Analyze Repository</span>
+                        <span id="submitLoading" class="hidden">Analyzing...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notification -->
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
