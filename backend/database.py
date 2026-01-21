@@ -77,7 +77,7 @@ def init_db():
             )
         ''')
         
-        # Dependencies table
+        # Dependencies table (external packages)
         cursor.execute('''
             CREATE TABLE IF NOT EXISTS dependencies (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -89,10 +89,70 @@ def init_db():
             )
         ''')
         
-        # Create indexes for better query performance
+        # =================================================================
+        # NEW TABLES FOR GRAPH ANALYSIS
+        # =================================================================
+        
+        # Call Graph table - Function/Method call relationships
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS call_graph (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                caller_entity_id INTEGER NOT NULL,
+                callee_entity_id INTEGER NOT NULL,
+                call_type TEXT,
+                call_count INTEGER DEFAULT 1,
+                FOREIGN KEY (caller_entity_id) REFERENCES code_entities(id) ON DELETE CASCADE,
+                FOREIGN KEY (callee_entity_id) REFERENCES code_entities(id) ON DELETE CASCADE
+            )
+        ''')
+        
+        # File Dependencies table - Import/include relationships between files
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS file_dependencies (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                source_file_id INTEGER NOT NULL,
+                target_file_id INTEGER NOT NULL,
+                dependency_type TEXT,
+                symbol TEXT,
+                FOREIGN KEY (source_file_id) REFERENCES files(id) ON DELETE CASCADE,
+                FOREIGN KEY (target_file_id) REFERENCES files(id) ON DELETE CASCADE
+            )
+        ''')
+        
+        # Static Metrics table - Pre-computed static analysis metrics
+        cursor.execute('''
+            CREATE TABLE IF NOT EXISTS static_metrics (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                entity_id INTEGER,
+                file_id INTEGER,
+                metric_type TEXT NOT NULL,
+                metric_value REAL,
+                details TEXT,
+                FOREIGN KEY (entity_id) REFERENCES code_entities(id) ON DELETE CASCADE,
+                FOREIGN KEY (file_id) REFERENCES files(id) ON DELETE CASCADE
+            )
+        ''')
+        
+        # =================================================================
+        # INDEXES
+        # =================================================================
+        
+        # Existing indexes
         cursor.execute('CREATE INDEX IF NOT EXISTS idx_files_repo ON files(repo_id)')
         cursor.execute('CREATE INDEX IF NOT EXISTS idx_entities_file ON code_entities(file_id)')
         cursor.execute('CREATE INDEX IF NOT EXISTS idx_deps_repo ON dependencies(repo_id)')
+        
+        # Call graph indexes
+        cursor.execute('CREATE INDEX IF NOT EXISTS idx_call_graph_caller ON call_graph(caller_entity_id)')
+        cursor.execute('CREATE INDEX IF NOT EXISTS idx_call_graph_callee ON call_graph(callee_entity_id)')
+        
+        # File dependencies indexes
+        cursor.execute('CREATE INDEX IF NOT EXISTS idx_file_deps_source ON file_dependencies(source_file_id)')
+        cursor.execute('CREATE INDEX IF NOT EXISTS idx_file_deps_target ON file_dependencies(target_file_id)')
+        
+        # Static metrics indexes
+        cursor.execute('CREATE INDEX IF NOT EXISTS idx_metrics_entity ON static_metrics(entity_id)')
+        cursor.execute('CREATE INDEX IF NOT EXISTS idx_metrics_file ON static_metrics(file_id)')
         
         print("Database initialized successfully!")
 
